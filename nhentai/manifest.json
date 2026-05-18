@@ -2,12 +2,12 @@
   "id": "nhentai",
   "name": "nHentai",
   "description": "nHentai is a manga provider for Seanime",
-  "manifestURI": "https://raw.githubusercontent.com/BT4LN/Seanime/nhentai/manifest.json",
+  "manifestURI": "https://raw.githubusercontent.com/BT4LN/Seanime/main/nhentai/manifest.json",
   "version": "1.1.0",
   "author": "BT4LN",
-  "icon": "https://raw.githubusercontent.com/BT4LN/Seanime/nhentai/logo.svg",
+  "icon": "https://raw.githubusercontent.com/BT4LN/Seanime/main/nhentai/logo.svg",
   "type": "manga-provider",
   "language": "javascript",
   "lang": "en",
-  "payloadURI": "https://raw.githubusercontent.com/BT4LN/Seanime/nhentaiprovider.js"
+  "payloadURI": "https://raw.githubusercontent.com/BT4LN/Seanime/main/nhentaiprovider.js"
 }
