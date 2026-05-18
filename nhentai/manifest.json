@@ -1,0 +1,13 @@
+{
+  "id": "nhentai",
+  "name": "nHentai",
+  "description": "nHentai is a manga provider for Seanime",
+  "manifestURI": "https://raw.githubusercontent.com/BT4LN/Seanime/nhentai/manifest.json",
+  "version": "1.1.0",
+  "author": "BT4LN",
+  "icon": "https://raw.githubusercontent.com/BT4LN/Seanime/nhentai/icon.png",
+  "type": "manga-provider",
+  "language": "javascript",
+  "lang": "en",
+  "payloadURI": "https://raw.githubusercontent.com/Pal-droid/Seanime-Providers/refs/heads/main/src/manga/atsumaru/provider.js"
+}
