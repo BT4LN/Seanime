@@ -1,5 +1,6 @@
 /**
  * Seanime Extension for nHentai
+ * Uses nHentai API v2
  */
 
 class Provider {
@@ -17,48 +18,58 @@ class Provider {
         };
     }
 
+    /**
+     * SEARCH (API v2)
+     */
     async search(opts) {
-        const query = opts.query;
-        const url = this.api + '/api/galleries/search?query=' + encodeURIComponent(query);
+
+        const url = this.api + '/api/galleries/search';
 
         try {
+
             const response = await fetch(url, {
+                method: 'POST',
                 headers: {
+                    'Content-Type': 'application/json',
                     'Referer': this.api + '/',
-                    'User-Agent': 'Mozilla/5.0',
+                    'User-Agent': 'Mozilla/5.0'
                 },
+                body: JSON.stringify({
+                    query: opts.query || '',
+                    page: 1,
+                    sort: 'popular'
+                })
             });
 
             if (!response.ok) return [];
 
             const data = await response.json();
 
-            if (!data.result || !Array.isArray(data.result)) {
-                return [];
-            }
+            if (!data.result || !Array.isArray(data.result)) return [];
 
-            return data.result.map(gallery => {
+            return data.result.map(function (g) {
 
-                let title = 'Gallery ' + gallery.id;
+                var title = 'Gallery ' + g.id;
 
-                if (gallery.title) {
+                if (g.title) {
                     title =
-                        gallery.title.english ||
-                        gallery.title.pretty ||
-                        gallery.title.japanese ||
+                        g.title.english ||
+                        g.title.pretty ||
                         title;
                 }
 
-                let ext = 'jpg';
-
-                if (gallery.images && gallery.images.cover) {
-                    ext = this.getImageExtension(gallery.images.cover.t);
+                var ext = 'jpg';
+                if (g.images && g.images.cover) {
+                    ext = getExt(g.images.cover.t);
                 }
 
                 return {
-                    id: String(gallery.id),
+                    id: String(g.id),
                     title: title,
-                    image: this.thumbCdn + '/galleries/' + gallery.media_id + '/cover.' + ext,
+                    image: 'https://t.nhentai.net/galleries/' +
+                        g.media_id +
+                        '/cover.' +
+                        ext
                 };
             });
 
@@ -67,6 +78,9 @@ class Provider {
         }
     }
 
+    /**
+     * CHAPTER (nHentai = single chapter)
+     */
     async findChapters(mangaId) {
 
         const url = this.api + '/api/gallery/' + encodeURIComponent(mangaId);
@@ -76,8 +90,8 @@ class Provider {
             const response = await fetch(url, {
                 headers: {
                     'Referer': this.api + '/',
-                    'User-Agent': 'Mozilla/5.0',
-                },
+                    'User-Agent': 'Mozilla/5.0'
+                }
             });
 
             if (!response.ok) return [];
@@ -89,7 +103,7 @@ class Provider {
                 url: this.api + '/g/' + data.id + '/',
                 title: 'Read',
                 chapter: '1',
-                index: 0,
+                index: 0
             }];
 
         } catch (e) {
@@ -97,6 +111,9 @@ class Provider {
         }
     }
 
+    /**
+     * PAGES
+     */
     async findChapterPages(chapterId) {
 
         const url = this.api + '/api/gallery/' + encodeURIComponent(chapterId);
@@ -107,53 +124,51 @@ class Provider {
             const response = await fetch(url, {
                 headers: {
                     'Referer': referer,
-                    'User-Agent': 'Mozilla/5.0',
-                },
+                    'User-Agent': 'Mozilla/5.0'
+                }
             });
 
             if (!response.ok) return [];
 
             const data = await response.json();
 
-            if (!data.images || !Array.isArray(data.images.pages)) {
-                return [];
-            }
+            if (!data.images || !data.images.pages) return [];
 
-            return data.images.pages.map((page, index) => ({
-                url:
-                    this.cdn +
-                    '/galleries/' +
-                    data.media_id +
-                    '/' +
-                    (index + 1) +
-                    '.' +
-                    this.getImageExtension(page.t),
+            return data.images.pages.map(function (page, index) {
 
-                index: index,
+                return {
+                    url: 'https://i.nhentai.net/galleries/' +
+                        data.media_id +
+                        '/' +
+                        (index + 1) +
+                        '.' +
+                        getExt(page.t),
 
-                headers: {
-                    'Referer': referer,
-                },
-            }));
+                    index: index,
+                    headers: {
+                        Referer: referer
+                    }
+                };
+            });
 
         } catch (e) {
             return [];
         }
     }
+}
 
-    getImageExtension(type) {
+/**
+ * Image extension mapping
+ */
+function getExt(type) {
 
-        switch (type) {
-
-            case 'p':
-                return 'png';
-
-            case 'g':
-                return 'gif';
-
-            case 'j':
-            default:
-                return 'jpg';
-        }
+    switch (type) {
+        case 'p':
+            return 'png';
+        case 'g':
+            return 'gif';
+        case 'j':
+        default:
+            return 'jpg';
     }
 }
